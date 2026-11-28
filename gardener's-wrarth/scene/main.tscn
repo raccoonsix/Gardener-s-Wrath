@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://dv6mjmyew3k4r"]
+
+[ext_resource type="PackedScene" uid="uid://cm2v2iu8ywh10" path="res://scene/player.tscn" id="1_itxqv"]
+[ext_resource type="PackedScene" uid="uid://bba5e5mif6qoi" path="res://scene/level_map.tscn" id="2_v0l8b"]
+
+[node name="Main" type="Node2D" unique_id=974637178]
+
+[node name="Level_Map" parent="." unique_id=997490387 instance=ExtResource("2_v0l8b")]
+
+[node name="Player" parent="." unique_id=1637251223 instance=ExtResource("1_itxqv")]
+position = Vector2(48, 41)
+scale = Vector2(2, 2)
