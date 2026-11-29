@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://1osnn0f73o1l" path="res://script/WeaponPlants/popcorn_weapon.gd" id="5_s4jxa"]
 [ext_resource type="PackedScene" uid="uid://d26oy0hy1414f" path="res://scene/popcorn_bullet.tscn" id="6_oh5ij"]
 [ext_resource type="Texture2D" uid="uid://b3l3fuoxsdy1u" path="res://assets/Tanaman/Weapon/Jagung.png" id="7_hp4bs"]
+[ext_resource type="Script" uid="uid://dpd8u42373t83" path="res://script/WeaponPlants/hot_potato_weapon.gd" id="8_2fvbb"]
+[ext_resource type="Texture2D" uid="uid://cp4pne1rxndbv" path="res://assets/Tanaman/Weapon/bom kentang.png" id="9_ml7e8"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(8.75, 18.5)
@@ -140,44 +142,44 @@ atlas = ExtResource("1_hjaqi")
 region = Rect2(96, 32, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_081ml"]
-atlas = ExtResource("2_ct4mp")
-region = Rect2(32, 96, 32, 32)
+atlas = ExtResource("7_hp4bs")
+region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_q7u3n"]
-atlas = ExtResource("2_ct4mp")
-region = Rect2(64, 96, 32, 32)
+atlas = ExtResource("7_hp4bs")
+region = Rect2(64, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ymct0"]
-atlas = ExtResource("2_ct4mp")
-region = Rect2(96, 96, 32, 32)
+atlas = ExtResource("7_hp4bs")
+region = Rect2(128, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4hm66"]
-atlas = ExtResource("2_ct4mp")
-region = Rect2(32, 96, 32, 32)
+atlas = ExtResource("7_hp4bs")
+region = Rect2(192, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rf2qa"]
-atlas = ExtResource("2_ct4mp")
-region = Rect2(0, 96, 32, 32)
+atlas = ExtResource("7_hp4bs")
+region = Rect2(256, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ko5ao"]
-atlas = ExtResource("2_ct4mp")
-region = Rect2(32, 64, 32, 32)
+atlas = ExtResource("7_hp4bs")
+region = Rect2(320, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_w8280"]
-atlas = ExtResource("2_ct4mp")
-region = Rect2(0, 64, 32, 32)
+atlas = ExtResource("7_hp4bs")
+region = Rect2(384, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0fmm8"]
-atlas = ExtResource("2_ct4mp")
-region = Rect2(32, 32, 32, 32)
+atlas = ExtResource("7_hp4bs")
+region = Rect2(448, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5nkdk"]
-atlas = ExtResource("2_ct4mp")
-region = Rect2(64, 32, 32, 32)
+atlas = ExtResource("7_hp4bs")
+region = Rect2(512, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0a317"]
-atlas = ExtResource("2_ct4mp")
-region = Rect2(0, 32, 32, 32)
+atlas = ExtResource("7_hp4bs")
+region = Rect2(576, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_iuf2t"]
 atlas = ExtResource("2_fvtld")
@@ -559,46 +561,6 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yf5fn"]
 size = Vector2(16.3125, 22.015625)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_081ml"]
-atlas = ExtResource("7_hp4bs")
-region = Rect2(0, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_q7u3n"]
-atlas = ExtResource("7_hp4bs")
-region = Rect2(64, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ymct0"]
-atlas = ExtResource("7_hp4bs")
-region = Rect2(128, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_4hm66"]
-atlas = ExtResource("7_hp4bs")
-region = Rect2(192, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_rf2qa"]
-atlas = ExtResource("7_hp4bs")
-region = Rect2(256, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ko5ao"]
-atlas = ExtResource("7_hp4bs")
-region = Rect2(320, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_w8280"]
-atlas = ExtResource("7_hp4bs")
-region = Rect2(384, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_0fmm8"]
-atlas = ExtResource("7_hp4bs")
-region = Rect2(448, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_5nkdk"]
-atlas = ExtResource("7_hp4bs")
-region = Rect2(512, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_0a317"]
-atlas = ExtResource("7_hp4bs")
-region = Rect2(576, 0, 64, 64)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_ofccr"]
 atlas = ExtResource("7_hp4bs")
 region = Rect2(640, 0, 64, 64)
@@ -653,7 +615,8 @@ animations = [{
 
 [node name="Player" type="CharacterBody2D" unique_id=1637251223 groups=["player"]]
 scale = Vector2(4, 4)
-collision_mask = 6
+collision_layer = 2
+collision_mask = 5
 script = ExtResource("1_fvtld")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=450896589]
@@ -666,6 +629,8 @@ limit_enabled = false
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1693931242]
 position = Vector2(9, 1)
 sprite_frames = SubResource("SpriteFrames_g4v7s")
+animation = &"Parry Down"
+frame_progress = 0.3704657
 animation = &"Idle Down"
 
 [node name="AttackHitbox" type="Area2D" parent="." unique_id=507419668]
@@ -687,8 +652,6 @@ position = Vector2(2, 0)
 rotation = 0.5235988
 scale = Vector2(0.35, 0.35)
 sprite_frames = SubResource("SpriteFrames_riqys")
-animation = &"Spin"
-autoplay = "Spin"
 
 [node name="HandDown" type="Marker2D" parent="." unique_id=1781387076]
 position = Vector2(5.25, 5.25)
@@ -701,3 +664,7 @@ position = Vector2(5.5, 5.5)
 
 [node name="HandUp" type="Marker2D" parent="." unique_id=1945519086]
 position = Vector2(5.25, 5.25)
+
+[node name="HotPotatoWeapon" type="Node2D" parent="." unique_id=110649741]
+script = ExtResource("8_2fvbb")
+sprite_sheet = ExtResource("9_ml7e8")

@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://b7hxgco06xgtg" path="res://script/plants/farm_plot_manager.gd" id="1_fthb2"]
 [ext_resource type="Texture2D" uid="uid://b3aew3ep7xh20" path="res://assets/Props/Props.png" id="2_dgymt"]
 [ext_resource type="PackedScene" uid="uid://vgc6sxwuhcjq" path="res://scene/plants/popping_corn.tscn" id="2_wfp5n"]
+[ext_resource type="PackedScene" uid="uid://dfcumrpig0ihc" path="res://scene/plants/hot_potato_plant.tscn" id="3_dt1xr"]
 [ext_resource type="Texture2D" uid="uid://cq44ln5sqh1so" path="res://assets/Tiles/Nether_Realm/Lava.png" id="3_fthb2"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fthb2"]
@@ -156,9 +157,8 @@ size = Vector2(30, 1317)
 
 [node name="Stage 1" type="Node2D" unique_id=868585913]
 script = ExtResource("1_fthb2")
-farm_plot = NodePath("FarmPlot")
-plant_container = NodePath("PlotContainer")
 popping_corn_scene = ExtResource("2_wfp5n")
+hot_potato_scene = ExtResource("3_dt1xr")
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=1311502541 groups=["tilemap"]]
 position = Vector2(4, 0)

@@ -4,8 +4,13 @@
 [ext_resource type="PackedScene" uid="uid://bkfk0jfsmlfqh" path="res://scene/stage_1.tscn" id="2_stage"]
 [ext_resource type="Script" uid="uid://bkmog50wjn3co" path="res://script/ui/hud.gd" id="3_hud"]
 [ext_resource type="Texture2D" uid="uid://cl8umr5nowqku" path="res://assets/UI FX/baris4_strip.png" id="5_4j5ol"]
+[ext_resource type="Script" uid="uid://bkmog50wjn3co" path="res://script/hud.gd" id="3_hud"]
+[ext_resource type="Texture2D" uid="uid://cyrrj4wvllcdi" path="res://assets/UI FX/ui.png" id="4_ui"]
 [ext_resource type="PackedScene" uid="uid://qmp8yhocof1g" path="res://scene/slime.tscn" id="5_slime"]
 [ext_resource type="PackedScene" uid="uid://dd7w53ojrvq84" path="res://scene/healthbar.tscn" id="6_4j5ol"]
+[ext_resource type="Script" uid="uid://jqknmrhtlcjo" path="res://script/plants/seed_hud.gd" id="7_p1hux"]
+[ext_resource type="Texture2D" uid="uid://bsvodwjrkge58" path="res://assets/Tanaman/Kentang/Kentang-removebg-preview.png" id="8_of57s"]
+[ext_resource type="PackedScene" uid="uid://cp3r11lutrlrc" path="res://scene/bat.tscn" id="7_p1hux"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ui"]
 atlas = ExtResource("5_4j5ol")
@@ -65,50 +70,77 @@ text = "Kamu mati! Tekan R untuk restart"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="SeedHUD" type="Control" parent="HUD" unique_id=2085014147]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("7_p1hux")
+corn_icon = SubResource("AtlasTexture_ui")
+potato_sheet = ExtResource("8_of57s")
+
 [node name="Node2D" type="Node2D" parent="." unique_id=1088146386]
 scale = Vector2(4, 4)
 
-[node name="Slime" parent="Node2D" unique_id=1055778552 instance=ExtResource("5_slime")]
+[node name="Slime" parent="Slime2" unique_id=1055778552 instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(-21.5, -102)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime2" parent="Node2D" unique_id=393557399 instance=ExtResource("5_slime")]
+[node name="Slime2" parent="Slime2" unique_id=393557399 instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(-161.25, 136.5)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime3" parent="Node2D" unique_id=550524661 instance=ExtResource("5_slime")]
+[node name="Slime3" parent="Slime2" unique_id=550524661 instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(-215.75, 71.00001)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime4" parent="Node2D" unique_id=1064789239 instance=ExtResource("5_slime")]
+[node name="Slime4" parent="Slime2" unique_id=1064789239 instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(-180.75, -2.75)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime5" parent="Node2D" unique_id=1553317555 instance=ExtResource("5_slime")]
+[node name="Slime5" parent="Slime2" unique_id=1553317555 instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(-194, -118.75)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime6" parent="Node2D" unique_id=1852340811 instance=ExtResource("5_slime")]
+[node name="Slime6" parent="Slime2" unique_id=1852340811 instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(254, -128.75)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime7" parent="Node2D" unique_id=739076178 instance=ExtResource("5_slime")]
+[node name="Slime7" parent="Slime2" unique_id=739076178 instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(88.25, 134.25)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime8" parent="Node2D" unique_id=551466450 instance=ExtResource("5_slime")]
+[node name="Slime8" parent="Slime2" unique_id=551466450 instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(183.5, -24.25)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime9" parent="Node2D" unique_id=523104427 instance=ExtResource("5_slime")]
+[node name="Slime9" parent="Slime2" unique_id=523104427 instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(167, 78.75)
 scale = Vector2(0.75, 0.75)
+
+[node name="Bat" type="Node2D" parent="." unique_id=2063412723]
+position = Vector2(72, -19)
+
+[node name="Bat" parent="Bat" unique_id=1177737004 instance=ExtResource("7_p1hux")]
+position = Vector2(-2, 563)
+
+[node name="Bat2" parent="Bat" unique_id=1253962496 instance=ExtResource("7_p1hux")]
+position = Vector2(914, 292)
+
+[node name="Bat3" parent="Bat" unique_id=1796437024 instance=ExtResource("7_p1hux")]
+position = Vector2(-312, 210)
+
+[node name="Bat4" parent="Bat" unique_id=232952587 instance=ExtResource("7_p1hux")]
+position = Vector2(-456, -242)
+
+[node name="Bat5" parent="Bat" unique_id=1479752120 instance=ExtResource("7_p1hux")]
+position = Vector2(368, -244)
