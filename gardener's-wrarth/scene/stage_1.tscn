@@ -73,11 +73,6 @@ texture = ExtResource("2_dgymt")
 [sub_resource type="TileSet" id="TileSet_yf5fn"]
 sources/0 = SubResource("TileSetAtlasSource_fthb2")
 
-[node name="Stage 1" type="Node2D" unique_id=868585913 node_paths=PackedStringArray("farm_plot", "plant_container")]
-script = ExtResource("1_fthb2")
-farm_plot = NodePath("FarmPlot")
-plant_container = NodePath("PlotContainer")
-popping_corn_scene = ExtResource("2_wfp5n")
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wfp5n"]
 texture = ExtResource("3_fthb2")
 0:0/0 = 0
@@ -160,7 +155,12 @@ size = Vector2(2309.5, 40.5)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xs1lx"]
 size = Vector2(30, 1317)
 
+
 [node name="Stage 1" type="Node2D" unique_id=868585913]
+script = ExtResource("1_fthb2")
+farm_plot = NodePath("FarmPlot")
+plant_container = NodePath("PlotContainer")
+popping_corn_scene = ExtResource("2_wfp5n")
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=1311502541 groups=["tilemap"]]
 position = Vector2(4, 0)

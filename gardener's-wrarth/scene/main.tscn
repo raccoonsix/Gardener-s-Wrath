@@ -1,4 +1,3 @@
-
 [gd_scene format=3 uid="uid://dv6mjmyew3k4r"]
 
 [ext_resource type="PackedScene" uid="uid://cm2v2iu8ywh10" path="res://scene/player.tscn" id="1_player"]
@@ -50,52 +49,51 @@ layout_mode = 2
 text = "x 0"
 horizontal_alignment = 1
 vertical_alignment = 1
-[node name="Player" parent="." unique_id=1637251223 instance=ExtResource("2_wp4xf")]
 
 [node name="Node2D" type="Node2D" parent="." unique_id=1088146386]
 scale = Vector2(4, 4)
 
-[node name="Slime" parent="Node2D" unique_id=2010476706 groups=["player"] instance=ExtResource("3_wp4xf")]
+[node name="Slime" parent="Node2D" unique_id=1055778552 groups=["player"] instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(-21.5, -102)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime2" parent="Node2D" unique_id=393557399 groups=["player"] instance=ExtResource("3_wp4xf")]
+[node name="Slime2" parent="Node2D" unique_id=393557399 groups=["player"] instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(-161.25, 136.5)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime3" parent="Node2D" unique_id=550524661 groups=["player"] instance=ExtResource("3_wp4xf")]
+[node name="Slime3" parent="Node2D" unique_id=550524661 groups=["player"] instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(-215.75, 71.00001)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime4" parent="Node2D" unique_id=1064789239 groups=["player"] instance=ExtResource("3_wp4xf")]
+[node name="Slime4" parent="Node2D" unique_id=1064789239 groups=["player"] instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(-180.75, -2.75)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime5" parent="Node2D" unique_id=1553317555 groups=["player"] instance=ExtResource("3_wp4xf")]
+[node name="Slime5" parent="Node2D" unique_id=1553317555 groups=["player"] instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(-194, -118.75)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime6" parent="Node2D" unique_id=1852340811 groups=["player"] instance=ExtResource("3_wp4xf")]
+[node name="Slime6" parent="Node2D" unique_id=1852340811 groups=["player"] instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(254, -128.75)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime7" parent="Node2D" unique_id=739076178 groups=["player"] instance=ExtResource("3_wp4xf")]
+[node name="Slime7" parent="Node2D" unique_id=739076178 groups=["player"] instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(88.25, 134.25)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime8" parent="Node2D" unique_id=551466450 groups=["player"] instance=ExtResource("3_wp4xf")]
+[node name="Slime8" parent="Node2D" unique_id=551466450 groups=["player"] instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(183.5, -24.25)
 scale = Vector2(0.75, 0.75)
 
-[node name="Slime9" parent="Node2D" unique_id=523104427 groups=["player"] instance=ExtResource("3_wp4xf")]
+[node name="Slime9" parent="Node2D" unique_id=523104427 groups=["player"] instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(167, 78.75)
 scale = Vector2(0.75, 0.75)
