@@ -653,7 +653,8 @@ animations = [{
 
 [node name="Player" type="CharacterBody2D" unique_id=1637251223 groups=["player"]]
 scale = Vector2(4, 4)
-collision_mask = 6
+collision_layer = 2
+collision_mask = 5
 script = ExtResource("1_fvtld")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=450896589]
@@ -666,6 +667,8 @@ limit_enabled = false
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1693931242]
 position = Vector2(9, 1)
 sprite_frames = SubResource("SpriteFrames_g4v7s")
+animation = &"Parry Down"
+frame_progress = 0.3704657
 animation = &"Idle Down"
 
 [node name="AttackHitbox" type="Area2D" parent="." unique_id=507419668]
