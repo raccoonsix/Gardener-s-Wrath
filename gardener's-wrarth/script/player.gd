@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 signal health_changed(current, max)
 signal died
+signal seed_selected(seed_id: String)
 
 const SPEED: float = 200.0
 const RESTART_KEYCODE: int = KEY_R
@@ -16,8 +17,13 @@ const PICKUP_SCENE := preload("res://scene/weapon_pickup.tscn")
 @export var harvest_front_offset: float = 12.0
 @export var harvest_reach: float = 28.0
 
-## Data senjata default jika manager pertanian tidak mengirim data sendiri.
+## Data senjata jagung jika manager pertanian tidak mengirim data sendiri.
 @export var default_weapon_data: Dictionary = {"damage": 6, "fire_rate": 4.0, "ammo": 30}
+
+## Senjata yang jatuh saat Hot Potato dipanen (durability = jumlah lemparan).
+@export var potato_weapon_data: Dictionary = {"damage": 40, "durability": 5}
+## Strip 4 gambar kentang (untuk pickup kentang yang jatuh di tanah).
+@export var potato_pickup_sheet: Texture2D
 
 ## Tampilkan pesan [HARVEST] di panel Output untuk debugging.
 @export var debug_harvest: bool = true
@@ -41,45 +47,58 @@ var dead: bool = false
 var attacking: bool = false
 var last_direction: String = "Down"
 
+# Benih yang sedang dipilih untuk ditanam (tombol 1 = jagung, 2 = kentang)
+var selected_seed: String = FarmPlotManager.SEED_CORN
+
 var farm_plot_manager: FarmPlotManager
 var _last_harvest_pos: Vector2 = Vector2.ZERO # tempat tanaman terakhir dipanen
-var _drop_done: bool = false # mencegah pickup muncul dua kali dalam satu panen
 
 @onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
 @onready var attack_hitbox: Area2D = $AttackHitbox
 @onready var attack_shape: CollisionShape2D = $AttackHitbox/CollisionShape2D
 @onready var camera: Camera2D = $Camera2D
-@onready var weapon: PopcornWeapon = $PopcornWeapon # Node2D child with popcorn_weapon.gd
+
+# Dua senjata, keduanya anak dari Player. Masing-masing punya durability sendiri.
+@onready var popcorn_weapon: PopcornWeapon = $PopcornWeapon     # popcorn_weapon.gd
+@onready var potato_weapon: HotPotatoWeapon = $HotPotatoWeapon  # hot_potato_weapon.gd
+# Senjata yang sedang dipakai (popcorn atau potato)
+var active_weapon: Node2D
+
+# Nama lama "weapon" tetap ada supaya script lama (misalnya weapon_pickup.gd yang memanggil
+# body.weapon.equip(...)) tetap jalan. "weapon" SELALU senjata popcorn.
+var weapon: PopcornWeapon:
+	get:
+		return popcorn_weapon
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	healthbar.value = health
-	
-	
-	
+
+
 func _ready() -> void:
 	health = max_health
 	attack_shape.disabled = true
 	healthbar.max_value = max_health
 
-	_ensure_harvest_action()
+	# Mulai dengan popcorn aktif, kentang disembunyikan sampai diambil
+	active_weapon = popcorn_weapon
+	potato_weapon.visible = false
+
+	_ensure_action("harvest", KEY_F)              # F = panen
+	_ensure_action("switch_weapon", KEY_Q)        # Q = ganti senjata
+	_ensure_action("select_corn_seed", KEY_1)     # 1 = benih jagung
+	_ensure_action("select_potato_seed", KEY_2)   # 2 = benih kentang
 
 	# Hubungkan manager pertanian
 	var stage = get_tree().current_scene.get_node_or_null("Stage 1")
 
 	if stage is FarmPlotManager:
 		farm_plot_manager = stage as FarmPlotManager
-		# Jika manager mengirim signal panen, pickup juga bisa muncul lewat signal ini
-		if farm_plot_manager.has_signal("popping_corn_harvested"):
-			farm_plot_manager.popping_corn_harvested.connect(_on_corn_harvested)
-			_debug("signal popping_corn_harvested terhubung")
-		else:
-			_debug("manager TIDAK punya signal popping_corn_harvested (pickup dijatuhkan lewat cek tanaman)")
 	else:
 		push_error("FarmPlotManager tidak ditemukan pada Stage 1!")
 
 	if start_with_test_weapon:
-		weapon.equip({"damage": 6, "fire_rate": 4.0, "ammo": test_weapon_ammo})
+		popcorn_weapon.equip({"damage": 6, "fire_rate": 4.0, "ammo": test_weapon_ammo})
 
 	# Atur batas kamera setelah scene siap
 	_set_camera_limits.call_deferred()
@@ -90,14 +109,79 @@ func _debug(message: String) -> void:
 		print("[HARVEST] ", message)
 
 
-# Membuat action "harvest" (tombol F) otomatis jika belum ada di Input Map
-func _ensure_harvest_action() -> void:
-	if InputMap.has_action("harvest"):
+# Membuat action di Input Map secara otomatis jika belum ada
+func _ensure_action(action_name: String, keycode: Key) -> void:
+	if InputMap.has_action(action_name):
 		return
-	InputMap.add_action("harvest")
+	InputMap.add_action(action_name)
 	var key_event := InputEventKey.new()
-	key_event.physical_keycode = KEY_F
-	InputMap.action_add_event("harvest", key_event)
+	key_event.physical_keycode = keycode
+	InputMap.action_add_event(action_name, key_event)
+
+
+# =================================
+# BENIH
+# =================================
+
+func _select_seed(seed_id: String) -> void:
+	if selected_seed == seed_id:
+		return
+	selected_seed = seed_id
+	seed_selected.emit(seed_id)
+	_debug("benih dipilih: " + seed_id)
+
+
+# Dipanggil oleh pickup benih (SeedPickup). Mengembalikan true jika benih diterima.
+func add_seeds(seed_id: String, amount: int) -> bool:
+	if farm_plot_manager == null:
+		return false
+	farm_plot_manager.add_seeds(seed_id, amount)
+	return true
+
+
+# =================================
+# SENJATA (POPCORN + HOT POTATO)
+# =================================
+
+# Dipanggil oleh pickup senjata. Mengembalikan true jika senjata diterima.
+#   id   : "popping_corn" atau "hot_potato"
+#   data : {"damage": int, "durability": int, ...}  ("ammo" juga diterima)
+func give_weapon(id: String, data: Dictionary) -> bool:
+	match id:
+		"popping_corn":
+			popcorn_weapon.equip(data)
+			_use_weapon(popcorn_weapon)
+			return true
+		"hot_potato":
+			potato_weapon.equip(data)
+			_use_weapon(potato_weapon)
+			return true
+	push_warning("give_weapon: id senjata tidak dikenal: " + id)
+	return false
+
+
+func _other_weapon() -> Node2D:
+	return potato_weapon if active_weapon == popcorn_weapon else popcorn_weapon
+
+
+# Ganti senjata yang sedang dipakai.
+# hide_old = false dipakai saat senjata pecah, supaya efek pecahnya tetap terlihat.
+func _use_weapon(new_weapon: Node2D, hide_old: bool = true) -> void:
+	if active_weapon == new_weapon:
+		return
+	if hide_old and active_weapon != null:
+		if active_weapon.has_method("hide_weapon"):
+			active_weapon.hide_weapon()
+		else:
+			active_weapon.visible = false
+	active_weapon = new_weapon
+
+
+# Q: tukar senjata (hanya jika senjata lain masih punya durability)
+func _cycle_weapon() -> void:
+	var other := _other_weapon()
+	if other.has_ammo():
+		_use_weapon(other)
 
 
 # =================================
@@ -168,10 +252,17 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
-	# Senjata jagung menembak otomatis lurus ke arah hadap player
-	weapon.update_weapon(delta, _facing_vector(), Input.is_action_pressed("attack") and not attacking)
+	# Senjata yang dipakai pecah/habis -> pindah ke senjata lain yang masih punya durability.
+	# (Kalau keduanya habis, tombol attack kembali jadi pukulan melee.)
+	if not active_weapon.has_ammo():
+		var other := _other_weapon()
+		if other.has_ammo():
+			_use_weapon(other, false)
 
-	# E = menanam, F = memanen
+	# Senjata aktif menembak/melempar selama tombol attack ditahan
+	active_weapon.update_weapon(delta, _facing_vector(), Input.is_action_pressed("attack") and not attacking)
+
+	# E = menanam benih yang dipilih, F = memanen
 	if Input.is_action_just_pressed("interact") and not attacking:
 		plant_at_facing()
 
@@ -189,10 +280,21 @@ func _unhandled_input(event: InputEvent) -> void:
 				_restart()
 		return
 
-	# With ammo, the attack button shoots popcorn (hold to keep firing).
-	# Without ammo it falls back to the melee swing.
+	# 1 / 2 = pilih benih, Q = ganti senjata
+	if event.is_action_pressed("select_corn_seed") and not event.is_echo():
+		_select_seed(FarmPlotManager.SEED_CORN)
+		return
+	if event.is_action_pressed("select_potato_seed") and not event.is_echo():
+		_select_seed(FarmPlotManager.SEED_POTATO)
+		return
+	if event.is_action_pressed("switch_weapon") and not event.is_echo():
+		_cycle_weapon()
+		return
+
+	# With durability left, the attack button uses the weapon (hold to keep firing).
+	# With no weapon left it falls back to the melee swing.
 	if event.is_action_pressed("attack") and not event.is_echo() and not attacking \
-			and not weapon.has_ammo():
+			and not active_weapon.has_ammo() and not _other_weapon().has_ammo():
 		_attack()
 
 
@@ -297,7 +399,7 @@ func _find_harvest_cell() -> Variant:
 	return best
 
 
-# E: tanam di petak depan player (hanya jika petak masih kosong)
+# E: tanam benih yang dipilih di petak depan player (hanya jika petak kosong dan benih ada)
 func plant_at_facing() -> void:
 	if not _farm_ready():
 		return
@@ -309,10 +411,14 @@ func plant_at_facing() -> void:
 	if farm_plot_manager.plants_by_cell.has(target_cell):
 		return
 
+	if not farm_plot_manager.has_seed(selected_seed):
+		_debug("tidak ada benih '%s' (ambil benih atau tekan 1 untuk jagung)" % selected_seed)
+		return
+
 	var target_world_position: Vector2 = farm_plot.to_global(
 		farm_plot.map_to_local(target_cell)
 	)
-	farm_plot_manager.try_plant_popping_corn(target_world_position)
+	farm_plot_manager.try_plant_seed(selected_seed, target_world_position)
 
 
 # F: panen tanaman terdekat di depan player (senjata jatuh sebagai pickup)
@@ -332,38 +438,35 @@ func harvest_at_facing() -> void:
 
 	# Simpan posisi tanaman supaya pickup senjata muncul di tempat itu
 	_last_harvest_pos = farm_plot.to_global(farm_plot.map_to_local(target_cell))
-	_drop_done = false
 
 	_debug("memanen petak %s" % [target_cell])
-	farm_plot_manager.harvest_popping_corn(target_cell)
+	var harvested: String = farm_plot_manager.harvest_plant(target_cell)
 
-	# Tanaman hilang dari manager = panen berhasil (tanaman belum matang tetap ada).
-	var removed: bool = not farm_plot_manager.plants_by_cell.has(target_cell)
-	_debug("tanaman terhapus=%s, signal sudah menjatuhkan senjata=%s" % [removed, _drop_done])
-
-	if removed and not _drop_done:
-		_spawn_weapon_pickup(default_weapon_data)
-	elif not removed and not _drop_done:
+	if harvested == "":
 		_debug("tanaman belum bisa dipanen (kemungkinan belum matang)")
-
-
-# Dipanggil jika manager pertanian mengirim signal panen
-func _on_corn_harvested(data = null) -> void:
-	_debug("signal popping_corn_harvested diterima: %s" % [data])
-	if _drop_done:
 		return
-	var weapon_data: Dictionary = default_weapon_data
-	if data is Dictionary and not (data as Dictionary).is_empty():
-		weapon_data = data
-	_spawn_weapon_pickup(weapon_data)
+
+	_spawn_weapon_pickup(harvested)
 
 
-# Menjatuhkan pickup senjata jagung di tempat tanaman dipanen
-func _spawn_weapon_pickup(data: Dictionary) -> void:
-	_drop_done = true
+# Menjatuhkan pickup senjata sesuai jenis tanaman yang dipanen
+func _spawn_weapon_pickup(seed_id: String) -> void:
+	if seed_id == FarmPlotManager.SEED_POTATO:
+		var potato_pickup := HotPotatoPickup.new()
+		potato_pickup.damage = int(potato_weapon_data.get("damage", 40))
+		potato_pickup.durability = int(potato_weapon_data.get("durability", 5))
+		# Use the sheet set on the HotPotatoWeapon node unless one is set here
+		potato_pickup.sprite_sheet = potato_pickup_sheet if potato_pickup_sheet != null \
+				else potato_weapon.sprite_sheet
+		potato_pickup.sheet_frames = potato_weapon.sheet_frames
+		potato_pickup.global_position = _last_harvest_pos
+		get_tree().current_scene.call_deferred("add_child", potato_pickup)
+		_debug("pickup kentang dijatuhkan di %s" % [_last_harvest_pos])
+		return
+
 	var pickup := PICKUP_SCENE.instantiate() as WeaponPickup
-	var weapon_data := data.duplicate()
-	if not weapon_data.has("ammo"):
+	var weapon_data := default_weapon_data.duplicate()
+	if not weapon_data.has("ammo") and not weapon_data.has("durability"):
 		weapon_data["ammo"] = 30
 	pickup.weapon_data = weapon_data
 	pickup.global_position = _last_harvest_pos

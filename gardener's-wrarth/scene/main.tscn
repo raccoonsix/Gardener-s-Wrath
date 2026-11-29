@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://cyrrj4wvllcdi" path="res://assets/UI FX/ui.png" id="4_ui"]
 [ext_resource type="PackedScene" uid="uid://qmp8yhocof1g" path="res://scene/slime.tscn" id="5_slime"]
 [ext_resource type="PackedScene" uid="uid://dd7w53ojrvq84" path="res://scene/healthbar.tscn" id="6_4j5ol"]
+[ext_resource type="Script" uid="uid://jqknmrhtlcjo" path="res://script/plants/seed_hud.gd" id="7_p1hux"]
+[ext_resource type="Texture2D" uid="uid://bsvodwjrkge58" path="res://assets/Tanaman/Kentang/Kentang-removebg-preview.png" id="8_of57s"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ui"]
 atlas = ExtResource("4_ui")
@@ -64,6 +66,15 @@ offset_bottom = 260.0
 text = "Kamu mati! Tekan R untuk restart"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="SeedHUD" type="Control" parent="HUD" unique_id=2085014147]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("7_p1hux")
+corn_icon = SubResource("AtlasTexture_ui")
+potato_sheet = ExtResource("8_of57s")
 
 [node name="Node2D" type="Node2D" parent="." unique_id=1088146386]
 scale = Vector2(4, 4)

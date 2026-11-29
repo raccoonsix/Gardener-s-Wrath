@@ -1,4 +1,3 @@
-
 extends Node2D
 class_name Plant
 
@@ -11,6 +10,8 @@ enum GrowthStage {
 	READY
 }
 
+## Jenis tanaman ("popping_corn", "hot_potato"). Diisi oleh FarmPlotManager saat menanam.
+@export var seed_id: String = "popping_corn"
 @export var sprout_duration: float = 6.0
 @export var growing_duration: float = 8.0
 
@@ -42,7 +43,7 @@ func _process(delta: float) -> void:
 		update_plant_visual()
 		growth_stage_changed.emit(growth_stage)
 
-		print("Popping Corn Growth Stage: ", GrowthStage.keys()[growth_stage])
+		print(seed_id, " Growth Stage: ", GrowthStage.keys()[growth_stage])
 
 		if growth_stage == GrowthStage.READY:
 			harvest_ready.emit()
