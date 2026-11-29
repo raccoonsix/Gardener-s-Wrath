@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://d26oy0hy1414f"]
+
+[ext_resource type="Script" uid="uid://qgprm82q5nvc" path="res://script/WeaponPlants/popcorn_bullet.gd" id="1_qkpd7"]
+[ext_resource type="Texture2D" uid="uid://cenlh1067kxvg" path="res://assets/UI FX/fx.png" id="2_6wv77"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tedu1"]
+atlas = ExtResource("2_6wv77")
+region = Rect2(32, 7, 16, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fo83f"]
+atlas = ExtResource("2_6wv77")
+region = Rect2(0, 7, 16, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xme6p"]
+atlas = ExtResource("2_6wv77")
+region = Rect2(16, 7, 16, 18)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bhunq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tedu1")
+}],
+"loop": 0,
+"name": &"fly",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fo83f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xme6p")
+}],
+"loop": 0,
+"name": &"pop",
+"speed": 12.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bhunq"]
+radius = 4.0
+
+[node name="PopcornBullet" type="Area2D" unique_id=1227317652]
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("1_qkpd7")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=2103988994]
+sprite_frames = SubResource("SpriteFrames_bhunq")
+animation = &"fly"
+autoplay = "fly"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2106320295]
+shape = SubResource("CircleShape2D_bhunq")
