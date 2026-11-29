@@ -629,8 +629,6 @@ limit_enabled = false
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1693931242]
 position = Vector2(9, 1)
 sprite_frames = SubResource("SpriteFrames_g4v7s")
-animation = &"Parry Down"
-frame_progress = 0.3704657
 animation = &"Idle Down"
 
 [node name="AttackHitbox" type="Area2D" parent="." unique_id=507419668]
@@ -652,6 +650,7 @@ position = Vector2(2, 0)
 rotation = 0.5235988
 scale = Vector2(0.35, 0.35)
 sprite_frames = SubResource("SpriteFrames_riqys")
+animation = &"Spin"
 
 [node name="HandDown" type="Marker2D" parent="." unique_id=1781387076]
 position = Vector2(5.25, 5.25)

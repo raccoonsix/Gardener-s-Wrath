@@ -7,26 +7,31 @@ signal plant_harvested(seed_id: String, world_position: Vector2)
 
 const SEED_CORN := "popping_corn"
 const SEED_POTATO := "hot_potato"
+const SEED_VOLT := "volt_berry"
 
 @export var farm_plot: TileMapLayer
 @export var plant_container: Node2D
 @export var popping_corn_scene: PackedScene
 @export var hot_potato_scene: PackedScene
-## Benih Hot Potato yang dimiliki player di awal stage.
+@export var volt_berry_scene: PackedScene
+## Benih yang dimiliki player di awal stage. Isi -1 untuk tak terbatas (khusus testing).
+@export var starting_corn_seeds: int = 3
 @export var starting_potato_seeds: int = 3
+@export var starting_volt_seeds: int = 0
 
 var occupied_cells: Array[Vector2i] = []
 var plants_by_cell: Dictionary = {}
 var popping_corn_count: int = 0
 
-# Jumlah benih per jenis. -1 = tak terbatas (benih jagung seperti sebelumnya).
+# Jumlah benih per jenis. -1 = tak terbatas.
 var seed_counts: Dictionary = {}
 
 
 func _ready() -> void:
 	seed_counts = {
-		SEED_CORN: -1,
+		SEED_CORN: starting_corn_seeds,
 		SEED_POTATO: starting_potato_seeds,
+		SEED_VOLT: starting_volt_seeds,
 	}
 
 	# Cari node secara otomatis jika referensi belum terisi.
@@ -50,6 +55,9 @@ func _ready() -> void:
 
 	if hot_potato_scene == null:
 		push_warning("Hot Potato Scene belum terhubung (benih kentang belum bisa ditanam).")
+
+	if volt_berry_scene == null:
+		push_warning("Volt Berry Scene belum terhubung (benih volt berry belum bisa ditanam).")
 
 	print("FarmPlotManager berhasil dijalankan!")
 	print("Jumlah petak tersedia: ", get_available_cell_count())
@@ -138,6 +146,8 @@ func _scene_for_seed(seed_id: String) -> PackedScene:
 			return popping_corn_scene
 		SEED_POTATO:
 			return hot_potato_scene
+		SEED_VOLT:
+			return volt_berry_scene
 	return null
 
 
