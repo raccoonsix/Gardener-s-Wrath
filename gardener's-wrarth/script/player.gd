@@ -12,7 +12,7 @@ const DEATH_SHRINK_TIME: float = 0.4
 
 const PICKUP_SCENE: PackedScene = preload("res://scene/weapon_pickup.tscn")
 
-@export var max_health: int = 400
+@export var max_health: int = 200
 @export var attack_damage: int = 20
 
 @export_group("Harvest")

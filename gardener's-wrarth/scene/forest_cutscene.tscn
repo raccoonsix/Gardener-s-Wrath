@@ -462,7 +462,6 @@ animations = [{
 
 [node name="ForestCutscene" type="Node2D" unique_id=1011806401]
 script = ExtResource("1_dsfd0")
-next_scene = "res://scene/main.tscn"
 
 [node name="Gardener" type="AnimatedSprite2D" parent="." unique_id=1255359122]
 sprite_frames = SubResource("SpriteFrames_60c3c")
