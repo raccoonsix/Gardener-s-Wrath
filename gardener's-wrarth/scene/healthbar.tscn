@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://dd7w53ojrvq84"]
+
+[ext_resource type="Texture2D" uid="uid://b3getp5vpjwu3" path="res://scene/Health_Bar_atas_3x.png" id="1_8xab7"]
+
+[node name="healthbar" type="TextureProgressBar" unique_id=1730175580]
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 340.0
+offset_bottom = 108.0
+max_value = 200.0
+value = 200.0
+texture_progress = ExtResource("1_8xab7")
+texture_progress_offset = Vector2(11.045, 0)
