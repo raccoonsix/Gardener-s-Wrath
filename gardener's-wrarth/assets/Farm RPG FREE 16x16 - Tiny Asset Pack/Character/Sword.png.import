@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://fxyd6s0s1ieq"
-path="res://.godot/imported/Sword.png-46c5f334c0c63d6a54301828023d84e8.ctex"
+path="res://.godot/imported/Sword.png-b9600c1d462d9f8e2e0cae3072ed3a6e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/Props/Farm RPG FREE 16x16 - Tiny Asset Pack/Character/Sword.png"
-dest_files=["res://.godot/imported/Sword.png-46c5f334c0c63d6a54301828023d84e8.ctex"]
+source_file="res://assets/Farm RPG FREE 16x16 - Tiny Asset Pack/Character/Sword.png"
+dest_files=["res://.godot/imported/Sword.png-b9600c1d462d9f8e2e0cae3072ed3a6e.ctex"]
 
 [params]
 
