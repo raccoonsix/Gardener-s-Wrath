@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://dfcumrpig0ihc"]
+
+[ext_resource type="Script" uid="uid://p1wb3o0rcw7c" path="res://script/plants/hot_potato_plant.gd" id="1_tbttj"]
+[ext_resource type="Texture2D" uid="uid://cfxkcneu4r0gf" path="res://assets/Tanaman/Kentang/Tunas.png" id="2_wjjsx"]
+[ext_resource type="Texture2D" uid="uid://e4hhf7wrju88" path="res://assets/Tanaman/Kentang/Kentang kecil.png" id="3_dytv3"]
+[ext_resource type="Texture2D" uid="uid://bfy0ui4ex2vb2" path="res://assets/Tanaman/Kentang/kentang mutate.png" id="4_hpb4v"]
+
+[node name="HotPotatoPlant" type="Node2D" unique_id=1460930714]
+script = ExtResource("1_tbttj")
+sprout_sheet = ExtResource("2_wjjsx")
+growing_sheet = ExtResource("3_dytv3")
+ready_sheet = ExtResource("4_hpb4v")
