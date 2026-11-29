@@ -492,5 +492,3 @@ visibility_layer = 2
 position = Vector2(10, 2)
 shape = SubResource("RectangleShape2D_yf5fn")
 disabled = true
-
-[connection signal="area_entered" from="AttackHitbox" to="." method="_on_area_2d_area_entered"]
