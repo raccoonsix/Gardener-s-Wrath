@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://cp3r11lutrlrc"]
+
+[node name="Bat" type="CharacterBody2D" unique_id=1177737004]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1919279966]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1787257049]
+
+[node name="Area2D" type="Area2D" parent="." unique_id=1404758709]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=894531485]

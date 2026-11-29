@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bkmog50wjn3co" path="res://script/ui/hud.gd" id="3_hud"]
 [ext_resource type="Texture2D" uid="uid://cyrrj4wvllcdi" path="res://assets/UI FX/ui.png" id="4_ui"]
 [ext_resource type="PackedScene" uid="uid://qmp8yhocof1g" path="res://scene/slime.tscn" id="5_slime"]
+[ext_resource type="PackedScene" uid="uid://dd7w53ojrvq84" path="res://scene/healthbar.tscn" id="6_4j5ol"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ui"]
 atlas = ExtResource("4_ui")
@@ -15,8 +16,6 @@ region = Rect2(0, 60, 16, 16)
 [node name="Stage 1" parent="." unique_id=868585913 instance=ExtResource("2_stage")]
 
 [node name="Player" parent="." unique_id=1637251223 instance=ExtResource("1_player")]
-collision_layer = 1
-collision_mask = 6
 
 [node name="Slime" parent="." unique_id=2010476706 instance=ExtResource("5_slime")]
 light_mask = 2
@@ -50,9 +49,14 @@ text = "x 0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="healthbar" parent="HUD" unique_id=1730175580 instance=ExtResource("6_4j5ol")]
+offset_left = 4.0
+offset_top = 91.0
+offset_right = 904.0
+offset_bottom = 371.0
+
 [node name="RestartHint" type="Label" parent="HUD" unique_id=2010476707]
 visible = false
-offset_left = 0.0
 offset_top = 220.0
 offset_right = 640.0
 offset_bottom = 260.0

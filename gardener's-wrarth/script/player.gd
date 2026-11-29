@@ -17,6 +17,7 @@ const DEATH_SHRINK_TIME: float = 0.4
 @export var manual_limit_top: int = -700
 @export var manual_limit_right: int = 1200
 @export var manual_limit_bottom: int = 700
+@onready var healthbar: TextureProgressBar = $"../HUD/healthbar"
 
 var health: int
 var invincible: bool = false
@@ -32,9 +33,15 @@ var farm_plot_manager: FarmPlotManager
 @onready var camera: Camera2D = $Camera2D
 
 
+func _process(delta: float) -> void:
+	healthbar.value = health
+	
+	
+	
 func _ready() -> void:
 	health = max_health
 	attack_shape.disabled = true
+	healthbar.max_value = max_health
 
 	# Hubungkan manager pertanian
 	var stage = get_tree().current_scene.get_node_or_null("Stage 1")
