@@ -1,7 +1,7 @@
 extends CharacterBody2D
 
 # ---------- stat ----------
-@export var max_health: int = 60.0
+@export var max_health: int = 20
 @export var damage: int = 10
 @export var speed: float = 70.0
 
@@ -12,7 +12,7 @@ extends CharacterBody2D
 
 # ---------- serangan ----------
 @export var hit_delay: float = 0.3         # detik dari mulai animasi sampai damage kena
-@export var attack_duration: float = 0.6   # total lama bat "nyerang" (diem/lunge)
+@export var attack_duration: float = 0.6   # total lama bat "nyerang" (lunge)
 @export var attack_cooldown: float = 1.0
 @export var lunge_speed: float = 120.0     # 0 = nggak maju pas nyerang
 
@@ -26,7 +26,7 @@ extends CharacterBody2D
 
 var health: int
 var player: Node2D
-var facing := "Down"          # Down / Left / Right / Up (huruf depan kapital)
+var facing := "Down"          # Down / Left / Right / Up
 var aggro := false
 var attacking := false
 var can_attack := true
@@ -48,7 +48,13 @@ func _ready() -> void:
 	home_pos = _center()
 	player = get_tree().get_first_node_in_group("player")
 
-	# pastiin animasi Attack dan Dead nggak looping, biar nggak pernah stuck
+	# Collision diatur dari script:
+	# layer 3 (sama kayak slime, jadi kena serangan player),
+	# mask 2 (cuma player), jadi bat terbang menembus tembok dan objek.
+	collision_layer = 4
+	collision_mask = 2
+
+	# Attack dan Dead nggak boleh looping, biar nggak pernah stuck
 	for n in anim.sprite_frames.get_animation_names():
 		if n.begins_with("Attack") or n == "Dead":
 			anim.sprite_frames.set_animation_loop(n, false)
@@ -58,7 +64,7 @@ func _physics_process(delta: float) -> void:
 	if dead:
 		return
 
-	# lagi nyerang: cuma lunge, nggak ambil keputusan lain
+	# lagi nyerang: cuma lunge
 	if attacking:
 		velocity = lunge_velocity
 		move_and_slide()
@@ -87,7 +93,7 @@ func _physics_process(delta: float) -> void:
 				if can_attack:
 					_attack(dir)
 				else:
-					_play("Walk " + facing)   # kepak sayap sambil nunggu cooldown
+					_play("Walk " + facing)
 			else:
 				velocity = dir * speed
 				_play("Walk " + facing)
@@ -98,7 +104,6 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
-	# nabrak sesuatu pas wander -> ganti arah
 	if wandering and get_slide_collision_count() > 0:
 		wander_timer = 0.0
 
@@ -118,7 +123,6 @@ func _wander(delta: float) -> void:
 			wander_dir = Vector2.from_angle(randf() * TAU)
 			wander_timer = randf_range(wander_time_min, wander_time_max)
 
-	# kejauhan dari titik awal -> balik
 	if _center().distance_to(home_pos) > wander_radius:
 		wander_dir = _center().direction_to(home_pos)
 		wandering = true
@@ -147,9 +151,7 @@ func _attack(dir: Vector2) -> void:
 	if is_instance_valid(player) and player.has_method("take_damage"):
 		if _center().distance_to(_target_position()) <= attack_range + 10.0:
 			player.take_damage(damage)
-			
 
-	# sisa durasi serangan
 	await get_tree().create_timer(maxf(attack_duration - hit_delay, 0.0)).timeout
 	if dead:
 		return
@@ -186,7 +188,7 @@ func _die() -> void:
 	velocity = Vector2.ZERO
 	anim.modulate = Color.WHITE
 
-	# matiin semua collision (badan + area apa pun yang ada) biar nggak ngeblok
+	# matiin semua collision biar nggak ngeblok
 	for child in get_children():
 		if child is CollisionShape2D:
 			child.set_deferred("disabled", true)
