@@ -9,7 +9,7 @@ const RESTART_KEYCODE: int = KEY_R
 const DEATH_SHRINK_TIME: float = 0.4
 const PICKUP_SCENE := preload("res://scene/weapon_pickup.tscn")
 
-@export var max_health: int = 200
+@export var max_health: int = 400
 @export var attack_damage: int = 20
 
 ## Panen: titik cek berada sejauh harvest_front_offset di depan player,

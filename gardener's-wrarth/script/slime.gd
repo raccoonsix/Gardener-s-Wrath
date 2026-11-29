@@ -32,6 +32,7 @@ var wandering := false
 @onready var hitbox: Area2D = $Hitbox
 
 func _ready():
+	add_to_group("enemy")
 	health = max_health
 	home_pos = global_position
 	player = get_tree().get_first_node_in_group("player")

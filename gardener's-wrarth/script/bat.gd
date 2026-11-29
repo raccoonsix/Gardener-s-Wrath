@@ -24,6 +24,9 @@ extends CharacterBody2D
 @export var pause_time_min: float = 0.3
 @export var pause_time_max: float = 1.0
 
+# ---------- debug ----------
+@export var debug_log: bool = true         # matiin kalau udah beres
+
 var health: int
 var player: Node2D
 var facing := "Down"          # Down / Left / Right / Up
@@ -38,6 +41,9 @@ var wander_timer := 0.0
 var wandering := false
 var lunge_velocity := Vector2.ZERO
 
+var _find_player_timer := 0.0
+var _debug_timer := 0.0
+
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 @onready var body_shape: CollisionShape2D = get_node_or_null("CollisionShape2D")
 
@@ -46,18 +52,22 @@ func _ready() -> void:
 	add_to_group("enemy")
 	health = max_health
 	home_pos = _center()
-	player = get_tree().get_first_node_in_group("player")
+	player = _find_player()
 
 	# Collision diatur dari script:
 	# layer 3 (sama kayak slime, jadi kena serangan player),
 	# mask 2 (cuma player), jadi bat terbang menembus tembok dan objek.
 	collision_layer = 4
 	collision_mask = 2
+	_setup_hurtbox()
 
 	# Attack dan Dead nggak boleh looping, biar nggak pernah stuck
 	for n in anim.sprite_frames.get_animation_names():
 		if n.begins_with("Attack") or n == "Dead":
 			anim.sprite_frames.set_animation_loop(n, false)
+
+	if debug_log:
+		_debug_setup()
 
 
 func _physics_process(delta: float) -> void:
@@ -70,8 +80,12 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
+	# player belum ketemu / hilang: coba cari lagi tiap 1 detik
 	if not is_instance_valid(player):
-		player = get_tree().get_first_node_in_group("player")
+		_find_player_timer -= delta
+		if _find_player_timer <= 0.0:
+			_find_player_timer = 1.0
+			player = _find_player()
 
 	if is_instance_valid(player):
 		var target := _target_position()
@@ -83,12 +97,18 @@ func _physics_process(delta: float) -> void:
 		elif dist > lose_range:
 			aggro = false
 
+		_debug_tick(delta, dist)
+
 		if aggro:
 			wandering = false
 			wander_timer = 0.0
 			facing = _facing_from(dir)
 
-			if dist <= attack_range:
+			# dianggap "dekat" kalau masuk attack_range ATAU bat lagi nempel/nabrak player
+			# (bat nabrak body player, jadi jaraknya bisa nggak pernah <= attack_range)
+			var in_range := dist <= attack_range or _touching_player()
+
+			if in_range:
 				velocity = Vector2.ZERO
 				if can_attack:
 					_attack(dir)
@@ -143,13 +163,17 @@ func _attack(dir: Vector2) -> void:
 	lunge_velocity = dir * lunge_speed
 	_play("Attack " + facing)
 
+	if debug_log:
+		print("[BAT] ATTACK ", facing)
+
 	await get_tree().create_timer(hit_delay).timeout
 	if dead:
 		return
 
-	# damage ke player dicek lewat jarak
+	# damage ke player dicek lewat jarak (atau lagi nempel player)
 	if is_instance_valid(player) and player.has_method("take_damage"):
-		if _center().distance_to(_target_position()) <= attack_range + 10.0:
+		var close_enough := _center().distance_to(_target_position()) <= attack_range + 10.0
+		if close_enough or _touching_player():
 			player.take_damage(damage)
 
 	await get_tree().create_timer(maxf(attack_duration - hit_delay, 0.0)).timeout
@@ -170,8 +194,16 @@ func _attack(dir: Vector2) -> void:
 func take_damage(amount: int) -> void:
 	if dead:
 		return
+
+	if debug_log:
+		print("[BAT] kena hit! amount=", amount, " hp sebelum=", health)
+
 	health -= amount
 	aggro = true   # kena pukul langsung ngamuk
+
+	# kalau player belum ketemu, coba cari sekarang
+	if not is_instance_valid(player):
+		player = _find_player()
 
 	anim.modulate = Color(1, 0.4, 0.4)
 	await get_tree().create_timer(0.1).timeout
@@ -229,7 +261,88 @@ func _center() -> Vector2:
 
 # titik tubuh player, bukan posisi node-nya
 func _target_position() -> Vector2:
-	if is_instance_valid(player) and player.has_node("CollisionShape2D"):
+	if not is_instance_valid(player):
+		return global_position
+	if player.has_node("CollisionShape2D"):
 		var shape := player.get_node("CollisionShape2D") as CollisionShape2D
 		return shape.global_position
 	return player.global_position
+
+
+# cari player: pertama lewat group "player", fallback cari node bernama "Player"
+func _find_player() -> Node2D:
+	var p := get_tree().get_first_node_in_group("player") as Node2D
+	if p == null:
+		var scene := get_tree().current_scene
+		if scene:
+			p = scene.find_child("Player", true, false) as Node2D
+	return p
+
+
+# true kalau di frame terakhir bat nabrak body player
+func _touching_player() -> bool:
+	if not is_instance_valid(player):
+		return false
+	for i in get_slide_collision_count():
+		if get_slide_collision(i).get_collider() == player:
+			return true
+	return false
+
+
+# ---------- hurtbox ----------
+# Area2D tambahan supaya bat juga kedeteksi hitbox player yang pakai area_entered.
+# Kalau scene bat udah punya Area2D sendiri, bagian ini dilewat.
+
+const HURTBOX_SRC := "extends Area2D\nfunc take_damage(amount: int) -> void:\n\tvar p := get_parent()\n\tif p and p.has_method(\"take_damage\"):\n\t\tp.take_damage(amount)\n"
+
+func _setup_hurtbox() -> void:
+	for c in get_children():
+		if c is Area2D:
+			if debug_log:
+				print("[BAT] Area2D bawaan scene dipakai, hurtbox otomatis dilewat: ", c.name)
+			return
+
+	var hurtbox := Area2D.new()
+	hurtbox.name = "Hurtbox"
+	hurtbox.collision_layer = 4
+	hurtbox.collision_mask = 0
+	hurtbox.add_to_group("enemy")
+
+	# teruskan take_damage dari Area2D ke bat, jaga-jaga player manggilnya lewat area
+	var gs := GDScript.new()
+	gs.source_code = HURTBOX_SRC
+	if gs.reload() == OK:
+		hurtbox.set_script(gs)
+
+	if body_shape and body_shape.shape:
+		var cs := CollisionShape2D.new()
+		cs.shape = body_shape.shape
+		cs.position = body_shape.position
+		hurtbox.add_child(cs)
+
+	add_child(hurtbox)
+
+
+# ---------- debug ----------
+
+func _debug_setup() -> void:
+	print("[BAT] player ketemu: ", player)
+	if player == null:
+		push_warning("[BAT] player NULL -> bat nggak bakal ngejar/nyerang. Masukin node player ke group 'player'.")
+	if body_shape == null:
+		push_warning("[BAT] CollisionShape2D nggak ketemu (namanya harus persis 'CollisionShape2D').")
+	elif body_shape.shape == null:
+		push_warning("[BAT] CollisionShape2D nggak punya shape.")
+	elif body_shape.disabled:
+		push_warning("[BAT] CollisionShape2D lagi disabled.")
+	print("[BAT] layer=", collision_layer, " mask=", collision_mask)
+
+
+func _debug_tick(delta: float, dist: float) -> void:
+	if not debug_log or not aggro:
+		return
+	_debug_timer -= delta
+	if _debug_timer > 0.0:
+		return
+	_debug_timer = 0.5
+	print("[BAT] dist=", snappedf(dist, 0.1), " can_attack=", can_attack, " touching=", _touching_player())
