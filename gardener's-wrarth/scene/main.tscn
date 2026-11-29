@@ -8,13 +8,21 @@
 [sub_resource type="AtlasTexture" id="AtlasTexture_wp4xf"]
 atlas = ExtResource("3_wp4xf")
 region = Rect2(0, 60, 16, 16)
+[ext_resource type="PackedScene" uid="uid://bkfk0jfsmlfqh" path="res://scene/stage_1.tscn" id="1_v0l8b"]
+[ext_resource type="PackedScene" uid="uid://cm2v2iu8ywh10" path="res://scene/player.tscn" id="2_wp4xf"]
+[ext_resource type="PackedScene" uid="uid://qmp8yhocof1g" path="res://scene/slime.tscn" id="3_wp4xf"]
 
-[node name="Main" type="Node2D" unique_id=974637178]
+[node name="Main" type="Node2D" unique_id=1126556732]
 
-[node name="Stage 1" parent="." unique_id=868585913 instance=ExtResource("2_v0l8b")]
+[node name="Stage 1" parent="." unique_id=868585913 instance=ExtResource("1_v0l8b")]
 
-[node name="Player" parent="." unique_id=1637251223 instance=ExtResource("1_itxqv")]
-position = Vector2(3, 1)
+[node name="Player" parent="." unique_id=1637251223 instance=ExtResource("2_wp4xf")]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Slime" parent="." unique_id=2010476706 groups=["player"] instance=ExtResource("3_wp4xf")]
+light_mask = 2
+position = Vector2(207, -13)
 scale = Vector2(3, 3)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=853776025]
