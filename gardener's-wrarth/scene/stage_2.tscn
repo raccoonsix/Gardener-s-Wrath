@@ -1,9 +1,6 @@
 [gd_scene format=3 uid="uid://qgg5u5fng2f8"]
 
-[ext_resource type="Texture2D" uid="uid://bgyby263b75so" path="res://tileset.png" id="1_lrd3u"]
-
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vximn"]
-texture = ExtResource("1_lrd3u")
 texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
 1:0/0 = 0

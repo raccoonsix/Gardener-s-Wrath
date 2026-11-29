@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://cm2v2iu8ywh10"]
 
 [ext_resource type="Script" uid="uid://bxuadx6w3rb0o" path="res://script/player.gd" id="1_fvtld"]
-[ext_resource type="Texture2D" uid="uid://cn8w467tt4o37" path="res://assets/Props/Farm RPG FREE 16x16 - Tiny Asset Pack/Character/Idle_expanded.png" id="1_hjaqi"]
-[ext_resource type="Texture2D" uid="uid://fxyd6s0s1ieq" path="res://assets/Props/Farm RPG FREE 16x16 - Tiny Asset Pack/Character/Sword.png" id="2_ct4mp"]
-[ext_resource type="Texture2D" uid="uid://btpgs46ye50ly" path="res://assets/Props/Farm RPG FREE 16x16 - Tiny Asset Pack/Character/Walk_expanded.png" id="2_fvtld"]
+[ext_resource type="Texture2D" uid="uid://cn8w467tt4o37" path="res://assets/Farm RPG FREE 16x16 - Tiny Asset Pack/Character/Idle_expanded.png" id="1_hjaqi"]
+[ext_resource type="Texture2D" uid="uid://fxyd6s0s1ieq" path="res://assets/Farm RPG FREE 16x16 - Tiny Asset Pack/Character/Sword.png" id="2_ct4mp"]
+[ext_resource type="Texture2D" uid="uid://btpgs46ye50ly" path="res://assets/Farm RPG FREE 16x16 - Tiny Asset Pack/Character/Walk_expanded.png" id="2_fvtld"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(8.75, 18.5)
@@ -476,6 +476,7 @@ position = Vector2(9.625, 1.75)
 shape = SubResource("RectangleShape2D_g4v7s")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=411850097]
+limit_enabled = false
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1693931242]
 position = Vector2(9, 1)

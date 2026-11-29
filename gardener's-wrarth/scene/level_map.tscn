@@ -1,7 +1,7 @@
 [gd_scene format=4 uid="uid://bba5e5mif6qoi"]
 
-[ext_resource type="Texture2D" uid="uid://cfx5fdrmolp00" path="res://assets/Props/Assets/Tiles/Tileset_Nether_Overworld.png" id="1_fpchl"]
-[ext_resource type="Texture2D" uid="uid://gg3rpb53g515" path="res://assets/Props/Assets/Tiles/Nether_Realm/Sekitar tanah, kanan bawah.png" id="2_2bhae"]
+[ext_resource type="Texture2D" uid="uid://cfx5fdrmolp00" path="res://assets/Tiles/Tileset_Nether_Overworld.png" id="1_fpchl"]
+[ext_resource type="Texture2D" uid="uid://gg3rpb53g515" path="res://assets/Tiles/Nether_Realm/Sekitar tanah, kanan bawah.png" id="2_2bhae"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2bhae"]
 texture = ExtResource("1_fpchl")

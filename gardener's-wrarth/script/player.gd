@@ -1,14 +1,15 @@
+
 extends CharacterBody2D
 
 signal health_changed(current, max)
 signal died
 
-const SPEED := 300.0   # samain sama speed lo yang lama
+const SPEED: float = 100.0
 
 @export var max_health: int = 100
 @export var attack_damage: int = 20
 
-# cadangan kalau TileMap nggak ketemu: isi manual lewat Inspector
+# Batas kamera manual sebagai cadangan
 @export var use_manual_limits: bool = false
 @export var manual_limit_left: int = -1200
 @export var manual_limit_top: int = -700
@@ -16,20 +17,37 @@ const SPEED := 300.0   # samain sama speed lo yang lama
 @export var manual_limit_bottom: int = 700
 
 var health: int
-var invincible := false
-var attacking := false
-var last_direction := "Down"
+var invincible: bool = false
+var attacking: bool = false
+var last_direction: String = "Down"
+
+var farm_plot_manager: FarmPlotManager
 
 @onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
 @onready var attack_hitbox: Area2D = $AttackHitbox
 @onready var attack_shape: CollisionShape2D = $AttackHitbox/CollisionShape2D
 @onready var camera: Camera2D = $Camera2D
 
+
 func _ready() -> void:
 	health = max_health
 	attack_shape.disabled = true
-	# deferred biar tilemap di scene stage udah siap dulu
+
+	# Hubungkan manager pertanian
+	var stage = get_tree().current_scene.get_node_or_null("Stage 1")
+
+	if stage is FarmPlotManager:
+		farm_plot_manager = stage as FarmPlotManager
+	else:
+		push_error("FarmPlotManager tidak ditemukan pada Stage 1!")
+
+	# Atur batas kamera setelah scene siap
 	_set_camera_limits.call_deferred()
+
+
+# =================================
+# BATAS KAMERA
+# =================================
 
 func _set_camera_limits() -> void:
 	if use_manual_limits:
@@ -40,24 +58,47 @@ func _set_camera_limits() -> void:
 		return
 
 	var tilemap = get_tree().get_first_node_in_group("tilemap")
+
 	if tilemap == null:
-		push_warning("Camera limit: node group 'tilemap' nggak ketemu")
+		push_warning("Camera limit: node group 'tilemap' tidak ditemukan.")
+		return
+
+	if tilemap.tile_set == null:
+		push_warning("Camera limit: TileSet belum tersedia.")
 		return
 
 	var rect: Rect2i = tilemap.get_used_rect()
 	var tile_size: Vector2i = tilemap.tile_set.tile_size
 
-	# konversi ke koordinat dunia (jaga-jaga kalau tilemap digeser/di-scale)
-	var top_left: Vector2 = tilemap.to_global(Vector2(rect.position * tile_size))
-	var bottom_right: Vector2 = tilemap.to_global(Vector2(rect.end * tile_size))
+	if rect.size == Vector2i.ZERO:
+		push_warning("Camera limit: TileMap belum memiliki tile.")
+		return
+
+	var top_left: Vector2 = tilemap.to_global(
+		Vector2(rect.position * tile_size)
+	)
+
+	var bottom_right: Vector2 = tilemap.to_global(
+		Vector2(rect.end * tile_size)
+	)
 
 	camera.limit_left = int(top_left.x)
 	camera.limit_top = int(top_left.y)
 	camera.limit_right = int(bottom_right.x)
 	camera.limit_bottom = int(bottom_right.y)
 
+
+# =================================
+# PERGERAKAN PLAYER
+# =================================
+
 func _physics_process(_delta: float) -> void:
-	var arah := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var arah := Input.get_vector(
+		"ui_left",
+		"ui_right",
+		"ui_up",
+		"ui_down"
+	)
 
 	if attacking:
 		velocity = Vector2.ZERO
@@ -67,48 +108,146 @@ func _physics_process(_delta: float) -> void:
 
 	move_and_slide()
 
+	if Input.is_action_just_pressed("interact") and not attacking:
+		interact_with_farm()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("attack") and not attacking:
+	if event.is_action_pressed("attack") and not event.is_echo() and not attacking:
 		_attack()
+
+
+# =================================
+# ANIMASI PLAYER
+# =================================
+
+func play_animation(direction: Vector2) -> void:
+	if direction == Vector2.ZERO:
+		animated_sprite_2d.play("Idle " + last_direction)
+		return
+
+	if abs(direction.x) > abs(direction.y):
+		last_direction = "Right" if direction.x > 0 else "Left"
+	else:
+		last_direction = "Down" if direction.y > 0 else "Up"
+
+	animated_sprite_2d.play("Walk " + last_direction)
+
+
+# =================================
+# INTERAKSI PERTANIAN
+# =================================
+
+
+func interact_with_farm() -> void:
+	if farm_plot_manager == null:
+		push_error("FarmPlotManager belum terhubung!")
+		return
+
+	if farm_plot_manager.farm_plot == null:
+		push_error("FarmPlot belum tersedia pada Player!")
+		return
+
+	var farm_plot = farm_plot_manager.farm_plot
+
+	if farm_plot.tile_set == null:
+		push_error("TileSet FarmPlot belum tersedia!")
+		return
+
+	var facing_direction := Vector2.ZERO
+
+	match last_direction:
+		"Up":
+			facing_direction = Vector2.UP
+		"Down":
+			facing_direction = Vector2.DOWN
+		"Left":
+			facing_direction = Vector2.LEFT
+		"Right":
+			facing_direction = Vector2.RIGHT
+
+	# Ubah posisi Player ke koordinat lokal FarmPlot
+	var player_local_position: Vector2 = farm_plot.to_local(global_position)
+
+	# Cari petak tempat Player berdiri
+	var player_cell: Vector2i = farm_plot.local_to_map(player_local_position)
+
+	# Tentukan petak tepat di depan Player
+	var direction_cell := Vector2i(
+		int(facing_direction.x),
+		int(facing_direction.y)
+	)
+
+	var target_cell: Vector2i = player_cell + direction_cell
+
+	# Panen jika sudah ada tanaman
+	if farm_plot_manager.plants_by_cell.has(target_cell):
+		farm_plot_manager.harvest_popping_corn(target_cell)
+	else:
+		# Tanam pada petak tujuan
+		var target_world_position: Vector2 = farm_plot.to_global(
+			farm_plot.map_to_local(target_cell)
+		)
+		farm_plot_manager.try_plant_popping_corn(target_world_position)
+
+
+# =================================
+# SERANGAN PLAYER
+# =================================
 
 func _attack() -> void:
 	attacking = true
+	velocity = Vector2.ZERO
+
 	var anim_name := "Attack " + last_direction
-	animated_sprite_2d.play(anim_name)
 
-	attack_shape.disabled = false
+	if animated_sprite_2d.sprite_frames.has_animation(anim_name):
+		animated_sprite_2d.play(anim_name)
+	else:
+		push_warning("Animasi tidak ditemukan: " + anim_name)
+
+	# Aktifkan hitbox
+	attack_shape.set_deferred("disabled", false)
+
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 
+	# Periksa musuh yang terkena serangan
 	for body in attack_hitbox.get_overlapping_bodies():
 		if body.has_method("take_damage"):
 			body.take_damage(attack_damage)
 
-	attack_shape.disabled = true
+	# Nonaktifkan hitbox
+	attack_shape.set_deferred("disabled", true)
 
-	# durasi dihitung dari animasi, jadi nggak macet walau Loop lupa dimatiin
-	var frames := animated_sprite_2d.sprite_frames
-	var duration := frames.get_frame_count(anim_name) / frames.get_animation_speed(anim_name)
-	await get_tree().create_timer(duration).timeout
+	# Tunggu sesuai durasi animasi
+	if animated_sprite_2d.sprite_frames.has_animation(anim_name):
+		var frames = animated_sprite_2d.sprite_frames
+		var fps = frames.get_animation_speed(anim_name)
+		var frame_count = frames.get_frame_count(anim_name)
+
+		var duration := 0.2
+
+		if fps > 0.0:
+			duration = frame_count / (fps * animated_sprite_2d.speed_scale)
+
+		await get_tree().create_timer(duration).timeout
+	else:
+		await get_tree().create_timer(0.2).timeout
 
 	attacking = false
 
-func play_animation(dir: Vector2) -> void:
-	if dir == Vector2.ZERO:
-		animated_sprite_2d.play("Idle " + last_direction)
-		return
 
-	if abs(dir.x) > abs(dir.y):
-		last_direction = "Right" if dir.x > 0 else "Left"
-	else:
-		last_direction = "Down" if dir.y > 0 else "Up"
-
-	animated_sprite_2d.play("Walk " + last_direction)
+# =================================
+# HEALTH PLAYER
+# =================================
 
 func take_damage(amount: int) -> void:
 	if invincible:
 		return
+
 	invincible = true
+
 	health = max(health - amount, 0)
 	health_changed.emit(health, max_health)
 
@@ -117,11 +256,13 @@ func take_damage(amount: int) -> void:
 		queue_free()
 		return
 
-	# kedip merah pas kena hit
+	# Efek visual ketika terkena serangan
 	animated_sprite_2d.modulate = Color(1, 0.4, 0.4)
 	await get_tree().create_timer(0.15).timeout
+
 	animated_sprite_2d.modulate = Color.WHITE
 
-	# sisa waktu kebal
+	# Masa kebal total sekitar 1 detik
 	await get_tree().create_timer(0.85).timeout
+
 	invincible = false

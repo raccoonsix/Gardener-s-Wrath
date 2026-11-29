@@ -1,11 +1,11 @@
 [gd_resource type="TileSet" format=3 uid="uid://byu7swephd8gm"]
 
-[ext_resource type="Texture2D" uid="uid://c55hiiwco45u8" path="res://assets/Props/Assets/Tiles/Nether_Realm/Tile Neraka Red.png" id="1_a4hne"]
-[ext_resource type="Texture2D" uid="uid://cnkgb6vl6kqck" path="res://assets/Props/Assets/Tiles/Nether_Realm/Sekitar tanah, kiri atas.png" id="2_dei0p"]
-[ext_resource type="Texture2D" uid="uid://gg3rpb53g515" path="res://assets/Props/Assets/Tiles/Nether_Realm/Sekitar tanah, kanan bawah.png" id="3_482lp"]
-[ext_resource type="Texture2D" uid="uid://unt8m7u5vxoe" path="res://assets/Props/Assets/Tiles/Nether_Realm/Sekitar tanah, kiri bawah.png" id="4_hajqy"]
-[ext_resource type="Texture2D" uid="uid://dlgc6ljvtfpqn" path="res://assets/Props/Assets/Tiles/Nether_Realm/Sekitar tanah, kiri tengah.png" id="5_22h6o"]
-[ext_resource type="Texture2D" uid="uid://cvrr08a8y8gdj" path="res://assets/Props/Assets/Tiles/Nether_Realm/Sekitar tanah, tengah bawh.png" id="6_gvuc2"]
+[ext_resource type="Texture2D" uid="uid://c55hiiwco45u8" path="res://assets/Tiles/Nether_Realm/Tile Neraka Red.png" id="1_a4hne"]
+[ext_resource type="Texture2D" uid="uid://cnkgb6vl6kqck" path="res://assets/Tiles/Nether_Realm/Sekitar tanah, kiri atas.png" id="2_dei0p"]
+[ext_resource type="Texture2D" uid="uid://gg3rpb53g515" path="res://assets/Tiles/Nether_Realm/Sekitar tanah, kanan bawah.png" id="3_482lp"]
+[ext_resource type="Texture2D" uid="uid://unt8m7u5vxoe" path="res://assets/Tiles/Nether_Realm/Sekitar tanah, kiri bawah.png" id="4_hajqy"]
+[ext_resource type="Texture2D" uid="uid://dlgc6ljvtfpqn" path="res://assets/Tiles/Nether_Realm/Sekitar tanah, kiri tengah.png" id="5_22h6o"]
+[ext_resource type="Texture2D" uid="uid://cvrr08a8y8gdj" path="res://assets/Tiles/Nether_Realm/Sekitar tanah, tengah bawh.png" id="6_gvuc2"]
 [ext_resource type="Texture2D" uid="uid://byi5tdnbf2168" path="res://assets/Tilesets/nether_farm_plot.png" id="7_b35vq"]
 [ext_resource type="Texture2D" uid="uid://cynad0c22thjd" path="res://assets/Tilesets/nether_farm_plot_hoed.png" id="8_2gfll"]
 
