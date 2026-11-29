@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bsvodwjrkge58"
-path="res://.godot/imported/Kentang-removebg-preview.png-ffe8af7f1c40a00d2d3fe2839861e117.ctex"
+uid="uid://cdaxedqrjjb05"
+path="res://.godot/imported/corrupted_treant.png-e329961997564dadd19cce969d497b8d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/Tanaman/Kentang/Kentang-removebg-preview.png"
-dest_files=["res://.godot/imported/Kentang-removebg-preview.png-ffe8af7f1c40a00d2d3fe2839861e117.ctex"]
+source_file="res://script/CutScene/corrupted_treant.png"
+dest_files=["res://.godot/imported/corrupted_treant.png-e329961997564dadd19cce969d497b8d.ctex"]
 
 [params]
 
