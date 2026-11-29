@@ -1,32 +1,31 @@
+
 [gd_scene format=3 uid="uid://dv6mjmyew3k4r"]
 
-[ext_resource type="PackedScene" uid="uid://cm2v2iu8ywh10" path="res://scene/player.tscn" id="1_itxqv"]
-[ext_resource type="PackedScene" uid="uid://bkfk0jfsmlfqh" path="res://scene/stage_1.tscn" id="2_v0l8b"]
-[ext_resource type="Script" uid="uid://bkmog50wjn3co" path="res://script/ui/hud.gd" id="3_brvut"]
-[ext_resource type="Texture2D" uid="uid://cyrrj4wvllcdi" path="res://assets/UI FX/ui.png" id="3_wp4xf"]
+[ext_resource type="PackedScene" uid="uid://cm2v2iu8ywh10" path="res://scene/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://bkfk0jfsmlfqh" path="res://scene/stage_1.tscn" id="2_stage"]
+[ext_resource type="Script" uid="uid://bkmog50wjn3co" path="res://script/ui/hud.gd" id="3_hud"]
+[ext_resource type="Texture2D" uid="uid://cyrrj4wvllcdi" path="res://assets/UI FX/ui.png" id="4_ui"]
+[ext_resource type="PackedScene" uid="uid://qmp8yhocof1g" path="res://scene/slime.tscn" id="5_slime"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_wp4xf"]
-atlas = ExtResource("3_wp4xf")
+[sub_resource type="AtlasTexture" id="AtlasTexture_ui"]
+atlas = ExtResource("4_ui")
 region = Rect2(0, 60, 16, 16)
-[ext_resource type="PackedScene" uid="uid://bkfk0jfsmlfqh" path="res://scene/stage_1.tscn" id="1_v0l8b"]
-[ext_resource type="PackedScene" uid="uid://cm2v2iu8ywh10" path="res://scene/player.tscn" id="2_wp4xf"]
-[ext_resource type="PackedScene" uid="uid://qmp8yhocof1g" path="res://scene/slime.tscn" id="3_wp4xf"]
 
 [node name="Main" type="Node2D" unique_id=1126556732]
 
-[node name="Stage 1" parent="." unique_id=868585913 instance=ExtResource("1_v0l8b")]
+[node name="Stage 1" parent="." unique_id=868585913 instance=ExtResource("2_stage")]
 
-[node name="Player" parent="." unique_id=1637251223 instance=ExtResource("2_wp4xf")]
+[node name="Player" parent="." unique_id=1637251223 instance=ExtResource("1_player")]
 collision_layer = 0
 collision_mask = 2
 
-[node name="Slime" parent="." unique_id=2010476706 groups=["player"] instance=ExtResource("3_wp4xf")]
+[node name="Slime" parent="." unique_id=2010476706 instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(207, -13)
 scale = Vector2(3, 3)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=853776025]
-script = ExtResource("3_brvut")
+script = ExtResource("3_hud")
 
 [node name="PanelContainer" type="PanelContainer" parent="HUD" unique_id=1016738765]
 custom_minimum_size = Vector2(130, 64)
@@ -41,7 +40,7 @@ layout_mode = 2
 [node name="TextureRect" type="TextureRect" parent="HUD/PanelContainer/HBoxContainer" unique_id=2084297868]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
-texture = SubResource("AtlasTexture_wp4xf")
+texture = SubResource("AtlasTexture_ui")
 expand_mode = 3
 stretch_mode = 4
 
