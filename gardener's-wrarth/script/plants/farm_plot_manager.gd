@@ -14,7 +14,6 @@ var popping_corn_count: int = 0
 
 
 func _ready() -> void:
-	# Cari node secara otomatis jika referensi belum terisi.
 	if farm_plot == null:
 		farm_plot = get_node_or_null("FarmPlot") as TileMapLayer
 
@@ -135,10 +134,16 @@ func harvest_popping_corn(cell: Vector2i) -> bool:
 		print("Tanaman belum siap dipanen!")
 		return false
 
+	# Masukkan hasil panen ke inventory.
+	if not InventoryManager.add_item("popping_corn", 1):
+		print("Inventory penuh! Tanaman tidak jadi dipanen.")
+		return false
+
 	plant.queue_free()
 	plants_by_cell.erase(cell)
 	release_cell(cell)
 
+	# Pertahankan penghitung lama untuk HUD.
 	popping_corn_count += 1
 	inventory_changed.emit(popping_corn_count)
 
