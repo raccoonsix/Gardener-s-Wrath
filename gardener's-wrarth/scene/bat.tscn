@@ -668,13 +668,12 @@ animations = [{
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_g4v7s"]
-radius = 39.012817
+radius = 26.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_yf5fn"]
-radius = 38.013157
+radius = 26.172504
 
 [node name="Bat" type="CharacterBody2D" unique_id=1177737004 groups=["body.is_in_group(\"enemy\")"]]
-collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_gc5b6")
 
