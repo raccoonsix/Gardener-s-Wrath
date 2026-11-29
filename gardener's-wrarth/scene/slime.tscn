@@ -524,7 +524,7 @@ animations = [{
 radius = 8.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_yf5fn"]
-radius = 12.165525
+radius = 13.0
 
 [node name="Slime" type="CharacterBody2D" unique_id=393557399]
 collision_layer = 2

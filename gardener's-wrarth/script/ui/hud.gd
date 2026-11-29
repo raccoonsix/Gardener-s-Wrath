@@ -2,6 +2,7 @@
 extends CanvasLayer
 
 @onready var inventory_label: Label = $PanelContainer/HBoxContainer/Label
+@onready var restart_hint: Label = $RestartHint
 
 var farm_plot_manager: FarmPlotManager
 
@@ -17,9 +18,18 @@ func _ready() -> void:
 
 	farm_plot_manager.inventory_changed.connect(_on_inventory_changed)
 
+	var player = get_tree().get_first_node_in_group("player")
+
+	if player != null and player.has_signal("died"):
+		player.died.connect(_on_player_died)
+
 	print("HUD berhasil terhubung!")
 
 	update_inventory_display(farm_plot_manager.get_popping_corn_count())
+
+
+func _on_player_died() -> void:
+	restart_hint.visible = true
 
 
 func _on_inventory_changed(new_amount: int) -> void:

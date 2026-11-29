@@ -53,8 +53,8 @@ func _physics_process(delta):
 		_check_wall_bump()
 		return
 
-	var distance = global_position.distance_to(player.global_position)
-	var dir = global_position.direction_to(player.global_position)
+	var distance = global_position.distance_to(_target_position())
+	var dir = global_position.direction_to(_target_position())
 
 	if distance <= attack_range:
 		velocity = Vector2.ZERO
@@ -119,7 +119,16 @@ func _attack():
 	if dead:
 		return
 
+	# Player dicek langsung lewat jarak supaya hit-nya selalu kena,
+	# hitbox Area2D bisa gagal karena posisi asli player tidak sama
+	# dengan pusat badannya.
+	if is_instance_valid(player) and player.has_method("take_damage"):
+		if global_position.distance_to(_target_position()) <= attack_range:
+			player.take_damage(damage)
+
 	for body in hitbox.get_overlapping_bodies():
+		if body == player:
+			continue
 		if body.has_method("take_damage"):
 			body.take_damage(damage)
 
@@ -167,3 +176,11 @@ func _get_facing(dir: Vector2) -> String:
 	if abs(dir.x) > abs(dir.y):
 		return "right" if dir.x > 0 else "left"
 	return "down" if dir.y > 0 else "up"
+
+
+# Titik tubuh player, bukan posisi node-nya (node player di-offset ke kaki).
+func _target_position() -> Vector2:
+	if is_instance_valid(player) and player.has_node("CollisionShape2D"):
+		var shape := player.get_node("CollisionShape2D") as CollisionShape2D
+		return shape.global_position
+	return player.global_position

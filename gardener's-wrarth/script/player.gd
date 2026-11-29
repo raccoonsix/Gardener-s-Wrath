@@ -4,9 +4,11 @@ extends CharacterBody2D
 signal health_changed(current, max)
 signal died
 
-const SPEED: float = 100.0
+const SPEED: float = 200.0
+const RESTART_KEYCODE: int = KEY_R
+const DEATH_SHRINK_TIME: float = 0.4
 
-@export var max_health: int = 100
+@export var max_health: int = 200
 @export var attack_damage: int = 20
 
 # Batas kamera manual sebagai cadangan
@@ -18,6 +20,7 @@ const SPEED: float = 100.0
 
 var health: int
 var invincible: bool = false
+var dead: bool = false
 var attacking: bool = false
 var last_direction: String = "Down"
 
@@ -93,6 +96,11 @@ func _set_camera_limits() -> void:
 # =================================
 
 func _physics_process(_delta: float) -> void:
+	if dead:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+
 	var arah := Input.get_vector(
 		"ui_left",
 		"ui_right",
@@ -113,8 +121,22 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if dead:
+		if event is InputEventKey:
+			var key_event := event as InputEventKey
+			if key_event.pressed and not key_event.echo \
+					and (key_event.keycode == RESTART_KEYCODE \
+					or key_event.physical_keycode == RESTART_KEYCODE):
+				_restart()
+		return
+
 	if event.is_action_pressed("attack") and not event.is_echo() and not attacking:
 		_attack()
+
+
+func _restart() -> void:
+	print("Restarting...")
+	get_tree().reload_current_scene()
 
 
 # =================================
@@ -243,7 +265,7 @@ func _attack() -> void:
 # =================================
 
 func take_damage(amount: int) -> void:
-	if invincible:
+	if dead or invincible:
 		return
 
 	invincible = true
@@ -251,9 +273,10 @@ func take_damage(amount: int) -> void:
 	health = max(health - amount, 0)
 	health_changed.emit(health, max_health)
 
+	print("Player terkena damage! HP tersisa: ", health)
+
 	if health <= 0:
-		died.emit()
-		queue_free()
+		_die()
 		return
 
 	# Efek visual ketika terkena serangan
@@ -266,3 +289,26 @@ func take_damage(amount: int) -> void:
 	await get_tree().create_timer(0.85).timeout
 
 	invincible = false
+
+
+func _die() -> void:
+	dead = true
+	attacking = false
+	invincible = true
+	velocity = Vector2.ZERO
+
+	# Matikan collision supaya player yang sudah mati tidak nabrak / nyerang
+	$CollisionShape2D.set_deferred("disabled", true)
+	attack_shape.set_deferred("disabled", true)
+
+	died.emit()
+
+	# Belum ada animasi mati, jadi player menyusut sampai hilang
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(
+		animated_sprite_2d, "scale", Vector2.ZERO, DEATH_SHRINK_TIME
+	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tween.tween_property(
+		animated_sprite_2d, "modulate", Color(1, 0.4, 0.4, 0.0), DEATH_SHRINK_TIME
+	)
