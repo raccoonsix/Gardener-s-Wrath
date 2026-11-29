@@ -52,17 +52,19 @@ var _drop_done: bool = false # mencegah pickup muncul dua kali dalam satu panen
 @onready var weapon: PopcornWeapon = $PopcornWeapon # Node2D child with popcorn_weapon.gd
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	healthbar.value = health
-	
-	
-	
+
+
 func _ready() -> void:
 	health = max_health
 	attack_shape.disabled = true
 	healthbar.max_value = max_health
 
-	_ensure_harvest_action()
+	# Hitbox serangan: nggak punya layer sendiri, nggak ngenain player (layer 2),
+	# tapi ngenain musuh di layer 3 (slime, bat) dan layer 4.
+	attack_hitbox.collision_layer = 0
+	attack_hitbox.collision_mask = (attack_hitbox.collision_mask & ~2) | 4 | 8
 
 	# Hubungkan manager pertanian
 	var stage = get_tree().current_scene.get_node_or_null("Stage 1")
@@ -394,6 +396,9 @@ func _attack() -> void:
 
 	# Periksa musuh yang terkena serangan
 	for body in attack_hitbox.get_overlapping_bodies():
+		# Jangan pernah nge-damage diri sendiri
+		if body == self:
+			continue
 		if body.has_method("take_damage"):
 			body.take_damage(attack_damage)
 
