@@ -3,14 +3,14 @@
 [ext_resource type="PackedScene" uid="uid://cm2v2iu8ywh10" path="res://scene/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://bkfk0jfsmlfqh" path="res://scene/stage_1.tscn" id="2_stage"]
 [ext_resource type="Script" uid="uid://bkmog50wjn3co" path="res://script/hud.gd" id="3_hud"]
-[ext_resource type="Texture2D" uid="uid://cyrrj4wvllcdi" path="res://assets/UI FX/ui.png" id="4_ui"]
+[ext_resource type="Texture2D" uid="uid://brcxg2v8j5x8y" path="res://potatos.tres" id="5_of57s"]
 [ext_resource type="PackedScene" uid="uid://qmp8yhocof1g" path="res://scene/slime.tscn" id="5_slime"]
 [ext_resource type="PackedScene" uid="uid://dd7w53ojrvq84" path="res://scene/healthbar.tscn" id="6_4j5ol"]
-[ext_resource type="Script" uid="uid://cdjq5b21onos" path="res://script/game_director.gd" id="8_director"]
+[ext_resource type="PackedScene" uid="uid://cp3r11lutrlrc" path="res://scene/bat.tscn" id="7_p1hux"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ui"]
-atlas = ExtResource("4_ui")
-region = Rect2(0, 60, 16, 16)
+atlas = ExtResource("5_4j5ol")
+region = Rect2(14, 0, 15, 16)
 
 [node name="Main" type="Node2D" unique_id=1126556732]
 
@@ -22,7 +22,7 @@ position = Vector2(247, 430)
 
 [node name="Player" parent="." unique_id=1637251223 instance=ExtResource("1_player")]
 
-[node name="Slime" parent="." unique_id=2010476706 instance=ExtResource("5_slime")]
+[node name="Slime123" parent="." unique_id=2010476706 instance=ExtResource("5_slime")]
 light_mask = 2
 position = Vector2(207, -13)
 scale = Vector2(3, 3)
@@ -43,7 +43,7 @@ layout_mode = 2
 [node name="TextureRect" type="TextureRect" parent="HUD/PanelContainer/HBoxContainer" unique_id=2084297868]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
-texture = SubResource("AtlasTexture_ui")
+texture = ExtResource("5_of57s")
 expand_mode = 3
 stretch_mode = 4
 
@@ -74,6 +74,9 @@ layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
+script = ExtResource("7_of57s")
+corn_icon = ExtResource("5_of57s")
+potato_sheet = ExtResource("8_b5f6u")
 
 [node name="Node2D" type="Node2D" parent="." unique_id=1088146386]
 scale = Vector2(4, 4)
@@ -122,3 +125,24 @@ scale = Vector2(0.75, 0.75)
 light_mask = 2
 position = Vector2(167, 78.75)
 scale = Vector2(0.75, 0.75)
+
+[node name="Bat" type="Node2D" parent="." unique_id=2063412723]
+position = Vector2(72, -19)
+
+[node name="Bat" parent="Bat" unique_id=1177737004 instance=ExtResource("7_p1hux")]
+position = Vector2(-2, 563)
+
+[node name="Bat2" parent="Bat" unique_id=1253962496 instance=ExtResource("7_p1hux")]
+position = Vector2(914, 292)
+
+[node name="Bat3" parent="Bat" unique_id=1796437024 instance=ExtResource("7_p1hux")]
+position = Vector2(-312, 210)
+
+[node name="Bat4" parent="Bat" unique_id=232952587 instance=ExtResource("7_p1hux")]
+position = Vector2(-456, -242)
+
+[node name="Bat5" parent="Bat" unique_id=1479752120 instance=ExtResource("7_p1hux")]
+position = Vector2(368, -244)
+
+[node name="SeedSpawner" type="Node2D" parent="." unique_id=1149616364]
+script = ExtResource("10_tqoya")
