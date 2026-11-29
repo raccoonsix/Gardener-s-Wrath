@@ -2,11 +2,19 @@ extends CharacterBody2D
 
 @export var speed: float = 60.0
 @export var chase_range: float = 150.0    # jarak mulai ngejar
-@export var attack_range: float = 25.0    # jarak mulai nyerang
-@export var damage: int = 10
+@export var attack_range: float = 80.0    # jarak mulai nyerang
+@export var damage: int = 20
 @export var hit_delay: float = 0.3        # detik dari mulai animasi sampai damage kena
 @export var attack_cooldown: float = 0.8  # jeda antar serangan
 @export var max_health: int = 30
+
+# wander (jalan-jalan santai)
+@export var wander_speed: float = 30.0
+@export var wander_radius: float = 120.0   # batas jauh dari titik awal
+@export var wander_time_min: float = 1.0   # lama jalan (detik)
+@export var wander_time_max: float = 2.5
+@export var idle_time_min: float = 1.0     # lama diem (detik)
+@export var idle_time_max: float = 3.0
 
 var health: int
 var player: Node2D
@@ -15,28 +23,34 @@ var attacking := false
 var can_attack := true
 var dead := false
 
+var home_pos: Vector2
+var wander_dir := Vector2.ZERO
+var wander_timer := 0.0
+var wandering := false
+
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 @onready var hitbox: Area2D = $Hitbox
 
 func _ready():
 	health = max_health
+	home_pos = global_position
 	player = get_tree().get_first_node_in_group("player")
 
-func _physics_process(_delta):
+func _physics_process(delta):
 	if dead:
-		return
-
-	# player belum ada / udah mati
-	if not is_instance_valid(player):
-		velocity = Vector2.ZERO
-		anim.play("idle")
-		move_and_slide()
 		return
 
 	# lagi nyerang: diem di tempat
 	if attacking:
 		velocity = Vector2.ZERO
 		move_and_slide()
+		return
+
+	# player belum ada / udah mati -> jalan-jalan aja
+	if not is_instance_valid(player):
+		_wander(delta)
+		move_and_slide()
+		_check_wall_bump()
 		return
 
 	var distance = global_position.distance_to(player.global_position)
@@ -50,14 +64,51 @@ func _physics_process(_delta):
 		else:
 			anim.play("idle")
 	elif distance <= chase_range:
+		# lagi ngejar, reset state wander
+		wandering = false
+		wander_timer = 0.0
 		velocity = dir * speed
 		facing = _get_facing(dir)
 		anim.play("walk " + facing)
 	else:
-		velocity = Vector2.ZERO
-		anim.play("idle")
+		_wander(delta)
 
 	move_and_slide()
+	_check_wall_bump()
+
+func _wander(delta: float) -> void:
+	wander_timer -= delta
+
+	if wander_timer <= 0.0:
+		if wandering:
+			# selesai jalan -> diem
+			wandering = false
+			wander_dir = Vector2.ZERO
+			wander_timer = randf_range(idle_time_min, idle_time_max)
+		else:
+			# selesai diem -> jalan ke arah acak
+			wandering = true
+			wander_dir = Vector2.from_angle(randf() * TAU)
+			wander_timer = randf_range(wander_time_min, wander_time_max)
+
+	# kalau kejauhan dari titik awal, balik ke home
+	if global_position.distance_to(home_pos) > wander_radius:
+		wander_dir = global_position.direction_to(home_pos)
+		wandering = true
+		wander_timer = 1.0
+
+	velocity = wander_dir * wander_speed
+
+	if wander_dir != Vector2.ZERO:
+		facing = _get_facing(wander_dir)
+		anim.play("walk " + facing)
+	else:
+		anim.play("idle")
+
+func _check_wall_bump() -> void:
+	# kalau nabrak sesuatu pas wander, paksa ganti arah
+	if wandering and get_slide_collision_count() > 0:
+		wander_timer = 0.0
 
 func _attack():
 	attacking = true
